@@ -1,0 +1,39 @@
+// Versione "Palla Blu" del Kernal Mandelbulb
+float kernal(vec3 ver) {
+    vec3 a = ver;
+    float b, c, d;
+    float power = 8.0; // Manteniamo la potenza per il dettaglio
+
+    for(int i = 0; i < 8; i++) { // Numero di iterazioni bilanciato
+        b = length(a);
+
+        // Aumentiamo la soglia di fuga per rendere la forma più "piena" e sferica
+        if(b > 10.0) break;
+
+        c = atan(a.y, a.x) * power;
+        d = acos(a.z / b) * power;
+        b = pow(b, power);
+
+        a = vec3(
+            b * sin(d) * cos(c),
+            b * sin(d) * sin(c),
+            b * cos(d)
+        ) + ver;
+    }
+
+    // --- LA MODIFICA PRINCIPALE ---
+    // Usiamo una formula di Distance Estimation sferica e morbida.
+    // Il fattore '0.5' e il logaritmo smoothano il frattale per dargli
+    // un aspetto più "palla".
+    float dist = 0.5 * log(b) * b / length(a);
+
+    // Nota: Il Kernal restituisce solo la *geometria* (la distanza).
+    // Per farla diventare "tutta blu", il colore va impostato nel *main* del rendering,
+    // o semplicemente in questa funzione usando un colore fisso se il tuo engine lo permette:
+    
+    // Se la funzione dovesse restituire un colore (vec3):
+    // return vec3(0.0, 0.0, 1.0); // BLU Puro
+
+    // Poiché restituisce float (distanza per raymarching):
+    return dist;
+}
